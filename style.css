@@ -1,0 +1,10 @@
+.custom-cursor {
+  /* Add your custom image or styles */
+  width: 32px;
+  height: 32px;
+  background-image: url('cl.png');
+  background-size: cover;
+  position: fixed;
+  pointer-events: none; /* Allows clicks to pass through the custom cursor */
+  transform: translate(-50%, -10%); /* Centers the image on the exact cursor point */
+}
