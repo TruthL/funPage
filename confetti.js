@@ -28,9 +28,17 @@ window.addEventListener("keypress", (e) => {
   }
 });
 
+window.addEventListener("click", () => {
+  if (running) {
+    stopConfetti();
+  } else {
+    startConfetti();
+  }
+});
+
 document.addEventListener('mousemove', (e) => {
   customCursor.style.left = `${e.clientX}px`;
-  customCursor.style.top = `${e.clientY}px`;
+  customCursor.style.top = `${e.clientY -20}px`;
 });
 
 window.addEventListener("mousemove", (e) => {
@@ -45,21 +53,44 @@ function createParticle() {
     size: Math.random() * 7 + 2,
     speedY: Math.random() * 3 + 3,
     speedX: (Math.random() - 0.5) * 4,   // sideways spread
-    color: `hsl(${Math.random() * 45 +185 }, ${Math.random() * 20+80}%, ${Math.random() * 40+40}%)`
+    color: `hsl(${Math.random() * 45 + 185 }, ${Math.random() * 20+80}%, ${Math.random() * 40+40}%)`
   };
 }
 
 function update() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Sky background
+  ctx.fillStyle = "#87CEEB"; // light blue sky
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Grass at the bottom
+  const grassHeight = canvas.height * 0.2; // 20% of screen height
+  ctx.fillStyle = "#4CAF50"; // green grass
+
+  ctx.fillRect(
+    0,
+    canvas.height - grassHeight,
+    canvas.width,
+    grassHeight
+  );
 
   if (running) {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 1; i++) {
       particles.push(createParticle());
     }
   }
+
   particles.forEach(p => {
     p.y += p.speedY;
     p.x += p.speedX;
+
+    // Grass starts here
+    const grassTop = canvas.height - grassHeight;
+
+    // If particle reaches the grass, stop drawing it
+    if (p.y >= grassTop) {
+      p.absorbed = true;
+      return;
+    }
 
     ctx.fillStyle = p.color || "black";
     // ctx.fillRect(p.x, p.y, p.size, p.size*1.2);
@@ -87,10 +118,11 @@ function update() {
 
   });
 
-  particles = particles.filter(p => p.y < canvas.height);
+  particles = particles.filter(
+    p => !p.absorbed && p.y < canvas.height
+  );
   requestAnimationFrame(update);
 }
-
 
 update();
 console.log("It works!");
